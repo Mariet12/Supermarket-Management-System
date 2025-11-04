@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}الإعدادات - نظام إدارة السوبر ماركت{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-800">⚙️ الإعدادات</h1>
+    <p class="text-gray-600 mt-2">إدارة معلومات الحساب والإعدادات</p>
+</div>
+
+<div class="max-w-3xl">
+    <!-- Profile Settings -->
+    <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+        <h2 class="text-xl font-bold text-gray-800 mb-6">معلومات الحساب</h2>
+        <form method="POST" class="space-y-4">
+            <div>
+                <label class="block text-gray-700 font-semibold mb-2">اسم المستخدم</label>
+                <input type="text" value="{{ user.username }}" disabled
+                       class="w-full px-4 py-3 border border-gray-300 rounded-lg bg-gray-100 cursor-not-allowed">
+                <p class="text-xs text-gray-500 mt-1">لا يمكن تعديل اسم المستخدم</p>
+            </div>
+
+            <div>
+                <label class="block text-gray-700 font-semibold mb-2">الاسم الكامل</label>
+                <input type="text" name="full_name" value="{{ user.full_name }}" required
+                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+            </div>
+
+            <div>
+                <label class="block text-gray-700 font-semibold mb-2">البريد الإلكتروني</label>
+                <input type="email" name="email" value="{{ user.email }}"
+                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+            </div>
+
+            <div class="pt-4 border-t">
+                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition">
+                    💾 حفظ التغييرات
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Change Password -->
+    <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+        <h2 class="text-xl font-bold text-gray-800 mb-6">تغيير كلمة المرور</h2>
+        <form method="POST" class="space-y-4">
+            <div>
+                <label class="block text-gray-700 font-semibold mb-2">كلمة المرور الحالية</label>
+                <input type="password" name="current_password"
+                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+            </div>
+
+            <div>
+                <label class="block text-gray-700 font-semibold mb-2">كلمة المرور الجديدة</label>
+                <input type="password" name="new_password"
+                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+                <p class="text-xs text-gray-500 mt-1">يجب أن تكون 8 أحرف على الأقل</p>
+            </div>
+
+            <div class="pt-4 border-t">
+                <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-semibold transition">
+                    🔒 تحديث كلمة المرور
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- System Info -->
+    <div class="bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl shadow-lg p-6 text-white">
+        <h2 class="text-xl font-bold mb-4">معلومات النظام</h2>
+        <div class="space-y-2 text-sm">
+            <p>📅 تاريخ التسجيل: {{ user.created_at.strftime('%Y-%m-%d') }}</p>
+            <p>🕐 آخر تحديث: {{ user.updated_at.strftime('%Y-%m-%d %H:%M') }}</p>
+            <p>💻 نظام إدارة السوبر ماركت - الإصدار 1.0</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

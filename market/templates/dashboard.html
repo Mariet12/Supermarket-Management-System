@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}لوحة التحكم - نظام إدارة السوبر ماركت{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-800">📊 لوحة التحكم</h1>
+    <p class="text-gray-600 mt-2">مرحباً بك في نظام إدارة السوبر ماركت</p>
+</div>
+
+<!-- Statistics Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <!-- Total Products -->
+    <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl shadow-lg p-6 text-white">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-blue-100 text-sm mb-1">إجمالي المنتجات</p>
+                <p class="text-3xl font-bold">{{ products_count }}</p>
+            </div>
+            <div class="text-5xl opacity-50">📦</div>
+        </div>
+    </div>
+
+    <!-- Low Stock -->
+    <div class="bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl shadow-lg p-6 text-white">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-orange-100 text-sm mb-1">منتجات قليلة المخزون</p>
+                <p class="text-3xl font-bold">{{ low_stock_count }}</p>
+            </div>
+            <div class="text-5xl opacity-50">⚠️</div>
+        </div>
+    </div>
+
+    <!-- Today's Sales -->
+    <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-xl shadow-lg p-6 text-white">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-green-100 text-sm mb-1">مبيعات اليوم</p>
+                <p class="text-3xl font-bold">{{ "%.2f"|format(today_sales) }} ر.س</p>
+                <p class="text-sm text-green-100 mt-1">{{ today_invoices }} فاتورة</p>
+            </div>
+            <div class="text-5xl opacity-50">💰</div>
+        </div>
+    </div>
+
+    <!-- Monthly Sales -->
+    <div class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl shadow-lg p-6 text-white">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-purple-100 text-sm mb-1">مبيعات الشهر</p>
+                <p class="text-3xl font-bold">{{ "%.2f"|format(month_sales) }} ر.س</p>
+            </div>
+            <div class="text-5xl opacity-50">📈</div>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Recent Invoices -->
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <h2 class="text-xl font-bold text-gray-800 mb-4">آخر الفواتير</h2>
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead>
+                    <tr class="border-b">
+                        <th class="text-right py-3 px-2 text-sm font-semibold text-gray-700">رقم الفاتورة</th>
+                        <th class="text-right py-3 px-2 text-sm font-semibold text-gray-700">المبلغ</th>
+                        <th class="text-right py-3 px-2 text-sm font-semibold text-gray-700">الوقت</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for invoice in recent_invoices %}
+                    <tr class="border-b hover:bg-gray-50">
+                        <td class="py-3 px-2 text-sm">{{ invoice.invoice_number }}</td>
+                        <td class="py-3 px-2 text-sm font-semibold text-green-600">{{ "%.2f"|format(invoice.final_amount) }} ر.س</td>
+                        <td class="py-3 px-2 text-sm text-gray-600">{{ invoice.created_at.strftime('%H:%M') }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" class="py-4 text-center text-gray-500">لا توجد فواتير</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="mt-4">
+            <a href="{{ url_for('invoices') }}" class="text-blue-600 hover:text-blue-800 text-sm font-semibold">عرض جميع الفواتير ←</a>
+        </div>
+    </div>
+
+    <!-- Low Stock Products -->
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <h2 class="text-xl font-bold text-gray-800 mb-4">منتجات قليلة المخزون</h2>
+        <div class="space-y-3">
+            {% for product in low_stock_products %}
+            <div class="flex items-center justify-between p-3 bg-orange-50 rounded-lg border border-orange-200">
+                <div>
+                    <p class="font-semibold text-gray-800">{{ product.name }}</p>
+                    <p class="text-sm text-gray-600">{{ product.category_name or 'بدون فئة' }}</p>
+                </div>
+                <div class="text-left">
+                    <p class="text-lg font-bold text-orange-600">{{ product.quantity }}</p>
+                    <p class="text-xs text-gray-500">الحد الأدنى: {{ product.min_quantity }}</p>
+                </div>
+            </div>
+            {% else %}
+            <p class="text-center text-gray-500 py-4">جميع المنتجات متوفرة 👍</p>
+            {% endfor %}
+        </div>
+        <div class="mt-4">
+            <a href="{{ url_for('products') }}" class="text-blue-600 hover:text-blue-800 text-sm font-semibold">إدارة المنتجات ←</a>
+        </div>
+    </div>
+</div>
+
+<!-- Weekly Sales Chart -->
+<div class="bg-white rounded-xl shadow-lg p-6 mt-6">
+    <h2 class="text-xl font-bold text-gray-800 mb-4">مبيعات آخر 7 أيام</h2>
+    <canvas id="salesChart" class="w-full" style="max-height: 300px;"></canvas>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const salesData = {{ weekly_sales | tojson }};
+    const labels = salesData.map(d => {
+        const date = new Date(d.date);
+        return date.toLocaleDateString('ar-SA', { month: 'short', day: 'numeric' });
+    });
+    const data = salesData.map(d => parseFloat(d.total));
+
+    const ctx = document.getElementById('salesChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'المبيعات (ر.س)',
+                data: data,
+                borderColor: 'rgb(59, 130, 246)',
+                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return value + ' ر.س';
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
+

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}تسجيل الدخول - نظام إدارة السوبر ماركت{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-500 to-purple-600">
+    <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
+        <div class="text-center mb-8">
+            <div class="text-6xl mb-4">🛒</div>
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">نظام إدارة السوبر ماركت</h1>
+            <p class="text-gray-600">قم بتسجيل الدخول للمتابعة</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('login') }}" class="space-y-6">
+            <div>
+                <label class="block text-gray-700 font-semibold mb-2">اسم المستخدم</label>
+                <input type="text" name="username" required 
+                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
+                       placeholder="أدخل اسم المستخدم">
+            </div>
+
+            <div>
+                <label class="block text-gray-700 font-semibold mb-2">كلمة المرور</label>
+                <input type="password" name="password" required 
+                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
+                       placeholder="أدخل كلمة المرور">
+            </div>
+
+            <button type="submit" 
+                    class="w-full bg-gradient-to-r from-blue-500 to-blue-700 text-white font-bold py-3 rounded-lg hover:from-blue-600 hover:to-blue-800 transition duration-300 shadow-lg">
+                تسجيل الدخول
+            </button>
+        </form>
+
+        <div class="mt-6 p-4 bg-blue-50 rounded-lg">
+            <p class="text-sm text-gray-700 text-center">
+                <strong>بيانات تجريبية:</strong><br>
+                اسم المستخدم: <code class="bg-white px-2 py-1 rounded">admin</code><br>
+                كلمة المرور: <code class="bg-white px-2 py-1 rounded">admin123</code>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

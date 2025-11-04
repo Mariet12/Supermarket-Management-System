@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}إدارة الفواتير - نظام إدارة السوبر ماركت{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-800">🧾 إدارة الفواتير</h1>
+            <p class="text-gray-600 mt-2">عرض وبحث في جميع الفواتير</p>
+        </div>
+        <a href="{{ url_for('new_invoice') }}" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-semibold shadow-lg transition">
+            + فاتورة جديدة
+        </a>
+    </div>
+</div>
+
+<!-- Search and Filter -->
+<div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+    <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div>
+            <input type="text" name="search" value="{{ request.args.get('search', '') }}" 
+                   placeholder="البحث برقم الفاتورة أو اسم العميل..."
+                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+        </div>
+        <div>
+            <input type="date" name="date_from" value="{{ request.args.get('date_from', '') }}" 
+                   placeholder="من تاريخ"
+                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+        </div>
+        <div>
+            <input type="date" name="date_to" value="{{ request.args.get('date_to', '') }}" 
+                   placeholder="إلى تاريخ"
+                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+        </div>
+        <div class="flex gap-2">
+            <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold transition">
+                🔍 بحث
+            </button>
+            <a href="{{ url_for('invoices') }}" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-semibold transition text-center">
+                🔄 إعادة تعيين
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Invoices Table -->
+<div class="bg-white rounded-xl shadow-lg overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="text-right py-4 px-4 text-sm font-semibold text-gray-700">رقم الفاتورة</th>
+                    <th class="text-right py-4 px-4 text-sm font-semibold text-gray-700">اسم العميل</th>
+                    <th class="text-right py-4 px-4 text-sm font-semibold text-gray-700">المبلغ الإجمالي</th>
+                    <th class="text-right py-4 px-4 text-sm font-semibold text-gray-700">الخصم</th>
+                    <th class="text-right py-4 px-4 text-sm font-semibold text-gray-700">المبلغ النهائي</th>
+                    <th class="text-right py-4 px-4 text-sm font-semibold text-gray-700">طريقة الدفع</th>
+                    <th class="text-right py-4 px-4 text-sm font-semibold text-gray-700">التاريخ</th>
+                    <th class="text-center py-4 px-4 text-sm font-semibold text-gray-700">إجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for invoice in invoices %}
+                <tr class="border-b hover:bg-gray-50 transition">
+                    <td class="py-4 px-4 font-semibold text-blue-600">{{ invoice.invoice_number }}</td>
+                    <td class="py-4 px-4 text-gray-700">{{ invoice.customer_name or 'غير محدد' }}</td>
+                    <td class="py-4 px-4 text-gray-700">{{ "%.2f"|format(invoice.total_amount) }} ر.س</td>
+                    <td class="py-4 px-4 text-gray-700">{{ "%.2f"|format(invoice.discount_amount) }} ر.س</td>
+                    <td class="py-4 px-4 font-bold text-green-600">{{ "%.2f"|format(invoice.final_amount) }} ر.س</td>
+                    <td class="py-4 px-4">
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold
+                            {% if invoice.payment_method == 'نقدي' %}bg-green-100 text-green-700
+                            {% elif invoice.payment_method == 'بطاقة' %}bg-blue-100 text-blue-700
+                            {% else %}bg-orange-100 text-orange-700{% endif %}">
+                            {{ invoice.payment_method }}
+                        </span>
+                    </td>
+                    <td class="py-4 px-4 text-gray-600">{{ invoice.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td class="py-4 px-4">
+                        <div class="flex justify-center gap-2">
+                            <a href="{{ url_for('view_invoice', id=invoice.id) }}" 
+                               class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded text-sm transition">
+                                عرض
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="py-8 text-center text-gray-500">
+                        لا توجد فواتير. قم بإنشاء فاتورة جديدة للبدء.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Summary -->
+{% if invoices %}
+<div class="mt-6 bg-gradient-to-r from-green-500 to-green-600 rounded-xl shadow-lg p-6 text-white">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+            <p class="text-green-100 text-sm mb-1">عدد الفواتير</p>
+            <p class="text-3xl font-bold">{{ invoices|length }}</p>
+        </div>
+        <div>
+            <p class="text-green-100 text-sm mb-1">إجمالي المبيعات</p>
+            <p class="text-3xl font-bold">
+                {% set total = invoices|sum(attribute='final_amount') %}
+                {{ "%.2f"|format(total) }} ر.س
+            </p>
+        </div>
+        <div>
+            <p class="text-green-100 text-sm mb-1">متوسط الفاتورة</p>
+            <p class="text-3xl font-bold">
+                {% set avg = (invoices|sum(attribute='final_amount')) / (invoices|length) %}
+                {{ "%.2f"|format(avg) }} ر.س
+            </p>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+

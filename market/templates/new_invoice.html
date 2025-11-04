@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+
+{% block title %}فاتورة جديدة - نظام إدارة السوبر ماركت{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-800">🧾 إنشاء فاتورة جديدة</h1>
+    <p class="text-gray-600 mt-2">أضف المنتجات واحفظ الفاتورة</p>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Products List -->
+    <div class="lg:col-span-2">
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">البحث عن منتج</h2>
+            <div class="flex gap-4">
+                <input type="text" id="searchInput" placeholder="ابحث بالاسم أو امسح الباركود..."
+                       class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none text-lg"
+                       autofocus>
+                <button onclick="searchProduct()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition">
+                    🔍 بحث
+                </button>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">المنتجات المتاحة</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-96 overflow-y-auto">
+                {% for product in products %}
+                <div class="border border-gray-200 rounded-lg p-4 hover:border-blue-500 transition cursor-pointer"
+                     onclick="addToCart({{ product.id }}, '{{ product.name }}', {{ product.price }}, {{ product.quantity }})">
+                    <div class="font-semibold text-gray-800">{{ product.name }}</div>
+                    <div class="text-sm text-gray-600 mt-1">السعر: {{ "%.2f"|format(product.price) }} ر.س</div>
+                    <div class="text-sm text-gray-600">المتوفر: {{ product.quantity }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Invoice Summary -->
+    <div class="lg:col-span-1">
+        <div class="bg-white rounded-xl shadow-lg p-6 sticky top-4">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">تفاصيل الفاتورة</h2>
+            
+            <!-- Customer Name -->
+            <div class="mb-4">
+                <label class="block text-gray-700 font-semibold mb-2">اسم العميل (اختياري)</label>
+                <input type="text" id="customerName" 
+                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+            </div>
+
+            <!-- Cart Items -->
+            <div class="mb-4">
+                <h3 class="font-semibold text-gray-700 mb-2">المنتجات المحددة:</h3>
+                <div id="cartItems" class="space-y-2 max-h-64 overflow-y-auto">
+                    <p class="text-gray-500 text-sm text-center py-4">لا توجد منتجات</p>
+                </div>
+            </div>
+
+            <!-- Calculations -->
+            <div class="border-t pt-4 space-y-2">
+                <div class="flex justify-between text-gray-700">
+                    <span>المجموع:</span>
+                    <span id="subtotal" class="font-semibold">0.00 ر.س</span>
+                </div>
+                <div class="flex justify-between items-center text-gray-700">
+                    <span>الضريبة (15%):</span>
+                    <span id="tax" class="font-semibold">0.00 ر.س</span>
+                </div>
+                <div class="flex justify-between items-center text-gray-700">
+                    <label>الخصم:</label>
+                    <input type="number" id="discount" value="0" step="0.01" min="0"
+                           onchange="updateTotals()"
+                           class="w-24 px-2 py-1 border border-gray-300 rounded text-left">
+                </div>
+                <div class="flex justify-between text-xl font-bold text-green-600 border-t pt-2">
+                    <span>الإجمالي النهائي:</span>
+                    <span id="total">0.00 ر.س</span>
+                </div>
+            </div>
+
+            <!-- Payment Method -->
+            <div class="mt-4">
+                <label class="block text-gray-700 font-semibold mb-2">طريقة الدفع</label>
+                <select id="paymentMethod" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                    <option value="نقدي">نقدي</option>
+                    <option value="بطاقة">بطاقة</option>
+                    <option value="آجل">آجل</option>
+                </select>
+            </div>
+
+            <!-- Notes -->
+            <div class="mt-4">
+                <label class="block text-gray-700 font-semibold mb-2">ملاحظات (اختياري)</label>
+                <textarea id="notes" rows="2" 
+                          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="mt-6 space-y-3">
+                <button onclick="saveInvoice()" 
+                        class="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-semibold transition shadow-lg">
+                    💾 حفظ الفاتورة
+                </button>
+                <button onclick="clearCart()" 
+                        class="w-full bg-red-600 hover:bg-red-700 text-white py-3 rounded-lg font-semibold transition">
+                    🗑️ مسح الكل
+                </button>
+                <a href="{{ url_for('invoices') }}" 
+                   class="block w-full bg-gray-600 hover:bg-gray-700 text-white py-3 rounded-lg font-semibold transition text-center">
+                    ← العودة للفواتير
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let cart = [];
+
+function addToCart(id, name, price, availableQty) {
+    const existingItem = cart.find(item => item.id === id);
+    
+    if (existingItem) {
+        if (existingItem.quantity < availableQty) {
+            existingItem.quantity++;
+        } else {
+            alert('الكمية المطلوبة أكبر من المتوفر في المخزون');
+            return;
+        }
+    } else {
+        cart.push({
+            id: id,
+            name: name,
+            price: price,
+            quantity: 1,
+            availableQty: availableQty
+        });
+    }
+    
+    updateCart();
+}
+
+function removeFromCart(id) {
+    cart = cart.filter(item => item.id !== id);
+    updateCart();
+}
+
+function updateQuantity(id, change) {
+    const item = cart.find(item => item.id === id);
+    if (!item) return;
+    
+    const newQty = item.quantity + change;
+    if (newQty <= 0) {
+        removeFromCart(id);
+    } else if (newQty <= item.availableQty) {
+        item.quantity = newQty;
+        updateCart();
+    } else {
+        alert('الكمية المطلوبة أكبر من المتوفر في المخزون');
+    }
+}
+
+function updateCart() {
+    const cartDiv = document.getElementById('cartItems');
+    
+    if (cart.length === 0) {
+        cartDiv.innerHTML = '<p class="text-gray-500 text-sm text-center py-4">لا توجد منتجات</p>';
+    } else {
+        cartDiv.innerHTML = cart.map(item => `
+            <div class="bg-gray-50 p-3 rounded-lg">
+                <div class="flex justify-between items-start mb-2">
+                    <div class="flex-1">
+                        <div class="font-semibold text-sm text-gray-800">${item.name}</div>
+                        <div class="text-xs text-gray-600">${item.price.toFixed(2)} ر.س × ${item.quantity}</div>
+                    </div>
+                    <button onclick="removeFromCart(${item.id})" class="text-red-500 hover:text-red-700">✕</button>
+                </div>
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <button onclick="updateQuantity(${item.id}, -1)" class="bg-gray-300 hover:bg-gray-400 w-6 h-6 rounded text-sm">-</button>
+                        <span class="text-sm font-semibold">${item.quantity}</span>
+                        <button onclick="updateQuantity(${item.id}, 1)" class="bg-gray-300 hover:bg-gray-400 w-6 h-6 rounded text-sm">+</button>
+                    </div>
+                    <span class="font-bold text-green-600">${(item.price * item.quantity).toFixed(2)} ر.س</span>
+                </div>
+            </div>
+        `).join('');
+    }
+    
+    updateTotals();
+}
+
+function updateTotals() {
+    const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    const taxRate = 0.15;
+    const tax = subtotal * taxRate;
+    const discount = parseFloat(document.getElementById('discount').value) || 0;
+    const total = subtotal + tax - discount;
+    
+    document.getElementById('subtotal').textContent = subtotal.toFixed(2) + ' ر.س';
+    document.getElementById('tax').textContent = tax.toFixed(2) + ' ر.س';
+    document.getElementById('total').textContent = total.toFixed(2) + ' ر.س';
+}
+
+function clearCart() {
+    if (confirm('هل أنت متأكد من مسح جميع المنتجات؟')) {
+        cart = [];
+        updateCart();
+    }
+}
+
+async function saveInvoice() {
+    if (cart.length === 0) {
+        alert('يرجى إضافة منتجات للفاتورة');
+        return;
+    }
+    
+    const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    const tax = subtotal * 0.15;
+    const discount = parseFloat(document.getElementById('discount').value) || 0;
+    const total = subtotal + tax - discount;
+    
+    const data = {
+        items: cart.map(item => ({
+            product_id: item.id,
+            product_name: item.name,
+            quantity: item.quantity,
+            unit_price: item.price,
+            total_price: item.price * item.quantity
+        })),
+        total_amount: subtotal,
+        tax_amount: tax,
+        discount_amount: discount,
+        final_amount: total,
+        payment_method: document.getElementById('paymentMethod').value,
+        customer_name: document.getElementById('customerName').value,
+        notes: document.getElementById('notes').value
+    };
+    
+    try {
+        const response = await fetch('/invoices/save', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            alert('تم حفظ الفاتورة بنجاح!\nرقم الفاتورة: ' + result.invoice_number);
+            window.location.href = '/invoices/view/' + result.invoice_id;
+        } else {
+            alert('حدث خطأ: ' + result.error);
+        }
+    } catch (error) {
+        alert('حدث خطأ في الاتصال بالخادم');
+    }
+}
+
+function searchProduct() {
+    const query = document.getElementById('searchInput').value.toLowerCase();
+    const products = document.querySelectorAll('[onclick^="addToCart"]');
+    
+    products.forEach(product => {
+        const text = product.textContent.toLowerCase();
+        if (text.includes(query)) {
+            product.style.display = 'block';
+        } else {
+            product.style.display = 'none';
+        }
+    });
+}
+
+// Enter key search
+document.getElementById('searchInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        searchProduct();
+    }
+});
+</script>
+{% endblock %}
+
